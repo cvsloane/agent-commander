@@ -146,19 +146,33 @@ func TestExecuteSplitPaneAgainstPrivateTmux(t *testing.T) {
 	if createdPaneID == "" {
 		t.Fatalf("split_pane result=%+v", result)
 	}
-	panes, err := client.ListPanes()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, pane := range panes {
-		if pane.PaneID == createdPaneID {
-			if pane.WindowIndex != original.WindowIndex || pane.CurrentPath != cwd || pane.PaneWidth >= original.PaneWidth {
-				t.Fatalf("created split=%+v original=%+v", pane, original)
-			}
-			return
+	deadline := time.Now().Add(2 * time.Second)
+	var lastPane tmux.Pane
+	var found bool
+	for {
+		panes, err := client.ListPanes()
+		if err != nil {
+			t.Fatal(err)
 		}
+		found = false
+		for _, pane := range panes {
+			if pane.PaneID == createdPaneID {
+				found = true
+				lastPane = pane
+				if pane.WindowIndex == original.WindowIndex && pane.CurrentPath == cwd && pane.PaneWidth < original.PaneWidth {
+					return
+				}
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			if !found {
+				t.Fatalf("created pane %s not found: %+v", createdPaneID, panes)
+			}
+			t.Fatalf("created split=%+v original=%+v", lastPane, original)
+		}
+		time.Sleep(25 * time.Millisecond)
 	}
-	t.Fatalf("created pane %s not found: %+v", createdPaneID, panes)
 }
 
 func TestExecuteSelectPaneAgainstPrivateTmux(t *testing.T) {
