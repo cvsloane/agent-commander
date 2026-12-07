@@ -54,7 +54,8 @@
       "sharp": "^0.35.5",
       "find-my-way": "^9.7.0",
       "proxy-addr": "2.0.8",
-      "ws": "8.23.0"
+      "ws": "8.23.0",
+      "cross-spawn": "7.1.2"
     },
     "patchedDependencies": {
       "@xterm/xterm@6.0.0": "patches/@xterm__xterm@6.0.0.patch"
